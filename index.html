@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KRISO 해사 지식그래프 — 연구 자료 포털</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500&display=swap');
+:root{--bg:#080E1A;--surface:#0F1629;--card:#141C34;--border:#1E2D50;--text:#C8D4E8;--dim:#5E7099;--bright:#EEF2FA;--blue:#3B8FFF;--green:#22C97A;--teal:#14B8A6;--amber:#FFB830;--purple:#8B6CF6;--coral:#F97066;--sans:'Noto Sans KR',sans-serif;--mono:'JetBrains Mono',monospace}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;display:flex;flex-direction:column;align-items:center}
+a{text-decoration:none;color:inherit}
+
+.hero{width:100%;padding:60px 32px 50px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 800px 400px at 50% 60%,rgba(59,143,255,0.08),transparent 70%)}
+.hero-badge{display:inline-block;padding:4px 14px;border-radius:20px;font-size:11px;font-weight:500;color:var(--teal);background:rgba(20,184,166,0.1);border:1px solid rgba(20,184,166,0.2);margin-bottom:16px;font-family:var(--mono)}
+.hero h1{font-size:32px;font-weight:900;color:var(--bright);letter-spacing:-1px;margin-bottom:8px}
+.hero h1 em{font-style:normal;color:var(--blue)}
+.hero p{font-size:14px;color:var(--dim);max-width:500px;margin:0 auto;line-height:1.7}
+
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;max-width:900px;width:100%;padding:0 24px 60px}
+
+.card{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:28px 24px;position:relative;overflow:hidden;
+  transition:border-color .3s,box-shadow .3s,transform .3s;
+  cursor:pointer;display:flex;flex-direction:column;
+}
+.card:hover{border-color:var(--blue);box-shadow:0 8px 40px rgba(59,143,255,0.1);transform:translateY(-4px)}
+.card-bar{position:absolute;top:0;left:0;right:0;height:3px}
+.card-icon{
+  width:48px;height:48px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;margin-bottom:16px;
+}
+.card h2{font-size:17px;font-weight:700;color:var(--bright);margin-bottom:6px}
+.card .desc{font-size:13px;color:var(--dim);line-height:1.7;flex:1}
+.card .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.card .tag{padding:3px 10px;border-radius:8px;font-size:10px;font-weight:500;background:rgba(255,255,255,0.04);border:1px solid var(--border);color:var(--dim)}
+.card .arrow{
+  position:absolute;bottom:20px;right:20px;
+  width:32px;height:32px;border-radius:50%;
+  background:rgba(59,143,255,0.08);border:1px solid rgba(59,143,255,0.2);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--blue);font-size:14px;
+  transition:all .25s;
+}
+.card:hover .arrow{background:var(--blue);color:#fff;transform:translateX(2px)}
+
+.footer{padding:24px;text-align:center;font-size:11px;color:var(--dim);border-top:1px solid var(--border);width:100%}
+.footer a{color:var(--blue)}
+
+@media(max-width:700px){
+  .grid{grid-template-columns:1fr;padding:0 16px 40px}
+  .hero h1{font-size:24px}
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-badge">Maritime Knowledge Graph Research</div>
+  <h1><em>KRISO</em> 해사 지식그래프</h1>
+  <p>대화형 해사서비스 플랫폼을 위한 지식그래프 모델 설계 연구<br>㈜인사이트마이닝</p>
+</div>
+
+<div class="grid">
+
+  <a class="card" href="poc_simulator.html">
+    <div class="card-bar" style="background:linear-gradient(90deg,#3B8FFF,#22C97A)"></div>
+    <div class="card-icon" style="background:rgba(59,143,255,0.12);color:#3B8FFF">▶</div>
+    <h2>PoC 시뮬레이터</h2>
+    <div class="desc">T-01~T-07 기능 검증 시뮬레이터. 데이터 로딩 → 7개 테스트 실행 → 불합격 상세 분석까지 인터랙티브 데모.</div>
+    <div class="tags">
+      <span class="tag">Neo4j 5.x</span>
+      <span class="tag">T-01~T-07</span>
+      <span class="tag">인터랙티브</span>
+    </div>
+    <div class="arrow">→</div>
+  </a>
+
+  <a class="card" href="kriso_ontology_design_principles_implementation.html">
+    <div class="card-bar" style="background:linear-gradient(90deg,#14B8A6,#22C97A)"></div>
+    <div class="card-icon" style="background:rgba(20,184,166,0.12);color:#14B8A6">◆</div>
+    <h2>온톨로지 설계 원칙</h2>
+    <div class="desc">BFO/DOLCE 상위 온톨로지, 5대 도메인 분류, Protégé→OWL→Neo4j 파이프라인 설계 방법론.</div>
+    <div class="tags">
+      <span class="tag">OWL 2</span>
+      <span class="tag">BFO/DOLCE</span>
+      <span class="tag">n10s</span>
+    </div>
+    <div class="arrow">→</div>
+  </a>
+
+  <a class="card" href="kriso_join_key_semantic_link_analysis.html">
+    <div class="card-bar" style="background:linear-gradient(90deg,#FFB830,#F97066)"></div>
+    <div class="card-icon" style="background:rgba(255,184,48,0.12);color:#FFB830">⬡</div>
+    <h2>Join Key 연결 구조</h2>
+    <div class="desc">MMSI, 좌표계, IMO No, Call Sign, UN/LOCODE — 5대 공통 식별자 기반 데이터 연결 분석.</div>
+    <div class="tags">
+      <span class="tag">MMSI</span>
+      <span class="tag">UN/LOCODE</span>
+      <span class="tag">Spatial</span>
+    </div>
+    <div class="arrow">→</div>
+  </a>
+
+  <a class="card" href="kriso_academic_research_survey_6fields.html">
+    <div class="card-bar" style="background:linear-gradient(90deg,#8B6CF6,#3B8FFF)"></div>
+    <div class="card-icon" style="background:rgba(139,108,246,0.12);color:#8B6CF6">◎</div>
+    <h2>학술 연구 서베이</h2>
+    <div class="desc">Maritime KG, GraphRAG, Text-to-Cypher, MMKG, OWL, PROV-O — 6개 분야 22편 핵심 논문 분석.</div>
+    <div class="tags">
+      <span class="tag">6개 분야</span>
+      <span class="tag">22편</span>
+      <span class="tag">검색·인용</span>
+    </div>
+    <div class="arrow">→</div>
+  </a>
+
+</div>
+
+<div class="footer">
+  KRISO Maritime Knowledge Graph Research · ㈜인사이트마이닝 · 
+  <a href="https://github.com/sdw1621" target="_blank">GitHub</a>
+</div>
+
+</body>
+</html>
