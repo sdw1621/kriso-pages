@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KRISO 핵심 공통 식별자 (Join Key) 분석</title>
+<style>
+:root{--color-text-primary:#1a1a1a;--color-text-secondary:#666;--color-text-tertiary:#999;--color-text-info:#0969da;--color-text-success:#1a7f37;--color-text-warning:#9a6700;--color-text-danger:#cf222e;--color-background-primary:#fff;--color-background-secondary:#f6f8fa;--color-background-info:#ddf4ff;--color-background-success:#dafbe1;--color-background-warning:#fff8c5;--color-background-danger:#ffebe9;--color-border-tertiary:rgba(0,0,0,0.15);--color-border-secondary:rgba(0,0,0,0.3);--color-border-info:#54aeff;--font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;--font-mono:SFMono-Regular,Consolas,"Liberation Mono",Menlo,monospace;--border-radius-md:8px;--border-radius-lg:12px}
+@media(prefers-color-scheme:dark){:root{--color-text-primary:#e6e6e6;--color-text-secondary:#aaa;--color-text-tertiary:#777;--color-text-info:#58a6ff;--color-text-success:#3fb950;--color-text-warning:#d29922;--color-text-danger:#f85149;--color-background-primary:#161b22;--color-background-secondary:#21262d;--color-background-info:#0d1d30;--color-background-success:#0d2117;--color-background-warning:#271e08;--color-background-danger:#2d0e0e;--color-border-tertiary:rgba(255,255,255,0.15);--color-border-secondary:rgba(255,255,255,0.3);--color-border-info:#1f6feb}.key-geo{background:#26215C!important;color:#AFA9EC!important}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);background:var(--color-background-primary);color:var(--color-text-primary);padding:1.5rem;max-width:800px;margin:0 auto}
+h1{font-size:18px;font-weight:500;margin-bottom:1.2rem;color:var(--color-text-primary)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.2rem}
+.tab{padding:6px 14px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-secondary);font-size:13px;font-weight:500;cursor:pointer;transition:all .15s}
+.tab.active{background:var(--color-background-info);color:var(--color-text-info);border-color:var(--color-border-info)}
+.tab:hover:not(.active){background:var(--color-background-secondary)}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem;margin-bottom:1rem}
+.key-badge{display:inline-block;padding:3px 10px;border-radius:var(--border-radius-md);font-size:12px;font-weight:500;margin-right:6px}
+.key-mmsi{background:var(--color-background-info);color:var(--color-text-info)}
+.key-imo{background:var(--color-background-success);color:var(--color-text-success)}
+.key-call{background:var(--color-background-warning);color:var(--color-text-warning)}
+.key-port{background:var(--color-background-danger);color:var(--color-text-danger)}
+.key-geo{background:#EEEDFE;color:#534AB7}
+.section-title{font-size:15px;font-weight:500;color:var(--color-text-primary);margin-bottom:10px}
+.desc{font-size:13px;color:var(--color-text-secondary);line-height:1.7;margin-bottom:12px}
+.conn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:12px 0}
+.stat-row{display:flex;gap:10px;margin:10px 0}
+.stat{flex:1;background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px;text-align:center}
+.stat-num{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.stat-lbl{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.example-box{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px;margin:10px 0;font-family:var(--font-mono);font-size:12px;color:var(--color-text-primary);line-height:1.8;overflow-x:auto;white-space:pre}
+.arrow{color:var(--color-text-info);font-weight:500}
+.link-row{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:13px;color:var(--color-text-primary);border-bottom:0.5px solid var(--color-border-tertiary)}
+.link-row:last-child{border-bottom:none}
+.src{display:inline-block;min-width:100px;font-size:12px;padding:2px 8px;border-radius:var(--border-radius-md);background:var(--color-background-secondary);color:var(--color-text-secondary);text-align:center}
+.panel{display:none}.panel.active{display:block}
+.cypher{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px;margin:8px 0;font-family:var(--font-mono);font-size:11.5px;color:var(--color-text-primary);line-height:1.7;overflow-x:auto;white-space:pre}
+</style>
+</head>
+<body>
+<h1>KRISO 핵심 공통 식별자 (Join Key) 분석 — 데이터 간 의미적 연관성(Semantic Link) 식별</h1>
+
+<div class="tabs" id="tabs">
+<div class="tab active" onclick="show(0)"><span class="key-badge key-mmsi">MMSI</span></div>
+<div class="tab" onclick="show(1)"><span class="key-badge key-imo">IMO No</span></div>
+<div class="tab" onclick="show(2)"><span class="key-badge key-call">Call Sign</span></div>
+<div class="tab" onclick="show(3)"><span class="key-badge key-port">UN/LOCODE</span></div>
+<div class="tab" onclick="show(4)"><span class="key-badge key-geo">좌표계/지오해시</span></div>
+<div class="tab" onclick="show(5)">종합 매트릭스</div>
+</div>
+
+<div class="panel active" id="p0">
+<div class="card">
+<div class="section-title"><span class="key-badge key-mmsi">MMSI</span> Maritime Mobile Service Identity</div>
+<p class="desc">9자리 숫자로 구성된 선박 단위 핵심 식별자입니다. 앞 3자리는 국가코드(한국=440), ITU-R M.585 표준을 따릅니다. AIS 장비에서 자동 송신되며, 해경 사고 접수 및 VHF 교신에도 동일 번호를 사용합니다.</p>
+<div class="stat-row">
+<div class="stat"><div class="stat-num">9자리</div><div class="stat-lbl">숫자 구성</div></div>
+<div class="stat"><div class="stat-num">440XXXXXX</div><div class="stat-lbl">한국 선박 패턴</div></div>
+<div class="stat"><div class="stat-num">3개</div><div class="stat-lbl">연결 데이터소스</div></div>
+<div class="stat"><div class="stat-num">★★★</div><div class="stat-lbl">연결 밀도</div></div>
+</div>
+<div class="section-title" style="margin-top:16px">연결 데이터셋</div>
+<div class="link-row"><span class="src">국립해양측위정보원</span> <span class="arrow">→</span> AIS 선박 위치·궤적 (실시간 2~10초 간격)</div>
+<div class="link-row"><span class="src">해양경찰청</span> <span class="arrow">→</span> 해양 사고 이력 (사고선박 MMSI 기록)</div>
+<div class="link-row"><span class="src">VTS 센터</span> <span class="arrow">→</span> VHF 교신 기록 (MMSI 기반 선박 식별)</div>
+<div class="section-title" style="margin-top:16px">Cypher 질의 예시</div>
+<div class="cypher">// MMSI로 선박의 궤적 + 사고이력을 한 번에 조회
+MATCH (v:Vessel {mmsi: '440285731'})
+OPTIONAL MATCH (v)-[:HAS_TRAJECTORY]->(t:TrajectoryPoint)
+OPTIONAL MATCH (v)-[:INVOLVED_IN]->(i:MaritimeIncident)
+RETURN v.name, collect(DISTINCT t.timestamp)[0..5] AS recent_positions,
+       collect(DISTINCT i.incident_type) AS accidents</div>
+<div class="section-title" style="margin-top:16px">실제 연결 사례</div>
+<div class="example-box">선박: 동진5호 (MMSI: 440285731)
+┌─ AIS 궤적 ─── lat:34.9120, lon:128.8530, speed:8.2kn (2025-03-12 14:25)
+├─ AIS 궤적 ─── lat:34.9125, lon:128.8528, speed:8.0kn (2025-03-12 14:28)
+├─ 사고이력 ─── KCG-2025-0142 / 충돌 / 남해 (2025-03-12 14:30)
+└─ VHF교신 ─── CH16 조난통신 발신 (2025-03-12 14:31)</div>
+</div>
+</div>
+
+<div class="panel" id="p1">
+<div class="card">
+<div class="section-title"><span class="key-badge key-imo">IMO No</span> International Maritime Organization Number</div>
+<p class="desc">국제해사기구가 선박마다 부여하는 7자리 고유 번호입니다. 선박의 이름이나 국적이 변경되어도 IMO 번호는 평생 유지되므로, 선박 등록 정보와 항만 입출항 기록, 해양 사고 이력을 시간 축으로 연결하는 데 가장 신뢰성 높은 식별자입니다.</p>
+<div class="stat-row">
+<div class="stat"><div class="stat-num">7자리</div><div class="stat-lbl">숫자 구성</div></div>
+<div class="stat"><div class="stat-num">영구불변</div><div class="stat-lbl">선박 생애 동안</div></div>
+<div class="stat"><div class="stat-num">3개</div><div class="stat-lbl">연결 데이터소스</div></div>
+<div class="stat"><div class="stat-num">★★★</div><div class="stat-lbl">연결 밀도</div></div>
+</div>
+<div class="section-title" style="margin-top:16px">연결 데이터셋</div>
+<div class="link-row"><span class="src">해양수산부</span> <span class="arrow">→</span> 선박 등록 정보 (선종, 톤수, 건조년, 선적국)</div>
+<div class="link-row"><span class="src">해양수산부</span> <span class="arrow">→</span> 항만 입출항 기록 (입항일시, 출항일시, 항만코드)</div>
+<div class="link-row"><span class="src">중앙해양안전심판원</span> <span class="arrow">→</span> 해양 사고 조사 이력 (재결서, 원인 분석)</div>
+<div class="section-title" style="margin-top:16px">Cypher 질의 예시</div>
+<div class="cypher">// IMO 번호로 선박 등록정보 + 입출항 이력 + 사고 이력 통합 조회
+MATCH (v:Vessel {imo_no: '9876543'})
+OPTIONAL MATCH (v)-[:ENTERED]->(p:Port)
+OPTIONAL MATCH (v)-[:INVOLVED_IN]->(i:MaritimeIncident)
+RETURN v.name, v.vessel_type, v.gross_tonnage,
+       collect(DISTINCT p.name) AS visited_ports,
+       count(DISTINCT i) AS incident_count</div>
+<div class="section-title" style="margin-top:16px">실제 연결 사례</div>
+<div class="example-box">선박: 현대브레이브 (IMO: 9876543)
+┌─ 등록정보 ─── 컨테이너선 / 48,500GT / 파나마 선적 / 2018 건조
+├─ 입항기록 ─── 부산항 (KRPUS) 2025-11-01 → 출항 2025-11-03
+├─ 입항기록 ─── 인천항 (KRICN) 2025-11-05 → 출항 2025-11-07
+└─ 사고이력 ─── KCG-2024-2891 / 충돌(부두접촉) / 경미 (2024-11-03)</div>
+</div>
+</div>
+
+<div class="panel" id="p2">
+<div class="card">
+<div class="section-title"><span class="key-badge key-call">Call Sign</span> 호출부호</div>
+<p class="desc">선박에 부여된 고유 무선 호출부호로, 한국 선박은 "HL"로 시작합니다. AIS 메시지에 포함되어 자동 전송되며, 해상 VHF 교신에서 선박을 호출할 때 사용됩니다. AIS 데이터와 VHF 교신 기록을 연결하는 브릿지 식별자 역할을 합니다.</p>
+<div class="stat-row">
+<div class="stat"><div class="stat-num">HLXX</div><div class="stat-lbl">한국 선박 패턴</div></div>
+<div class="stat"><div class="stat-num">2개</div><div class="stat-lbl">연결 데이터소스</div></div>
+<div class="stat"><div class="stat-num">★★☆</div><div class="stat-lbl">연결 밀도</div></div>
+</div>
+<div class="section-title" style="margin-top:16px">연결 데이터셋</div>
+<div class="link-row"><span class="src">AIS 데이터</span> <span class="arrow">↔</span> AIS 정적 메시지 (Message Type 5)에 Call Sign 포함</div>
+<div class="link-row"><span class="src">VHF 교신기록</span> <span class="arrow">↔</span> 해상 무선 교신 시 호출부호로 선박 식별</div>
+<div class="section-title" style="margin-top:16px">Cypher 질의 예시</div>
+<div class="cypher">// Call Sign으로 AIS 궤적과 VHF 교신 기록 연결
+MATCH (v:Vessel {call_sign: 'HLBA'})
+OPTIONAL MATCH (v)-[:HAS_TRAJECTORY]->(t:TrajectoryPoint)
+OPTIONAL MATCH (v)-[:COMMUNICATED_VIA]->(vhf:VHFRecord)
+RETURN v.name, v.mmsi,
+       count(DISTINCT t) AS trajectory_points,
+       collect(DISTINCT vhf.channel) AS vhf_channels</div>
+<div class="section-title" style="margin-top:16px">실제 연결 사례</div>
+<div class="example-box">선박: 동진5호 (Call Sign: HLBA)
+┌─ AIS 정적정보 ─ MMSI:440285731, IMO:9234567, CallSign:HLBA
+├─ AIS 위치보고 ─ 2026-03-15T08:15:30Z (HLBA → MMSI 매칭)
+└─ VHF 교신로그 ─ CH16 "HLBA 동진5호, 부산VTS 응답하라" (14:31)</div>
+</div>
+</div>
+
+<div class="panel" id="p3">
+<div class="card">
+<div class="section-title"><span class="key-badge key-port">UN/LOCODE</span> 항만 코드</div>
+<p class="desc">UN이 부여한 5자리 지역 코드로, 국가코드(2자리) + 항만코드(3자리)로 구성됩니다. 항만 물류 데이터, 선박 입출항 이력, 기상 관측소를 하나의 "장소" 노드로 연결하여 항만 중심의 데이터 통합을 가능하게 합니다.</p>
+<div class="stat-row">
+<div class="stat"><div class="stat-num">KRPUS</div><div class="stat-lbl">부산항 코드</div></div>
+<div class="stat"><div class="stat-num">KRICN</div><div class="stat-lbl">인천항 코드</div></div>
+<div class="stat"><div class="stat-num">3개</div><div class="stat-lbl">연결 데이터소스</div></div>
+<div class="stat"><div class="stat-num">★★☆</div><div class="stat-lbl">연결 밀도</div></div>
+</div>
+<div class="section-title" style="margin-top:16px">연결 데이터셋</div>
+<div class="link-row"><span class="src">해양수산부</span> <span class="arrow">→</span> 항만 물류 데이터 (화물량, 컨테이너 처리량)</div>
+<div class="link-row"><span class="src">해양수산부</span> <span class="arrow">→</span> 선박 입출항 이력 (입항/출항 일시, 접안 부두)</div>
+<div class="link-row"><span class="src">기상청</span> <span class="arrow">→</span> 항만 인근 기상 관측소 데이터 (풍속, 파고, 시정)</div>
+<div class="section-title" style="margin-top:16px">Cypher 질의 예시</div>
+<div class="cypher">// 항만 코드로 입출항 선박 + 기상 + 사고 통합 조회
+MATCH (port:Port {unlocode: 'KRPUS'})
+OPTIONAL MATCH (v:Vessel)-[:ENTERED]->(port)
+OPTIONAL MATCH (port)-[:HAS_WEATHER]->(w:WeatherObs)
+  WHERE w.timestamp > datetime('2026-03-15')
+RETURN port.name,
+       count(DISTINCT v) AS vessels_today,
+       avg(w.wave_height) AS avg_wave_height</div>
+<div class="section-title" style="margin-top:16px">실제 연결 사례</div>
+<div class="example-box">항만: 부산항 (UN/LOCODE: KRPUS)
+┌─ 입출항이력 ── 현대브레이브 입항 2025-11-01 → 출항 2025-11-03
+├─ 입출항이력 ── GS에너지호 입항 2025-11-02 → 출항 2025-11-04
+├─ 기상관측 ─── 풍속:5.2m/s, 파고:1.2m, 시정:15km (08:00)
+└─ 물류통계 ─── 일일 컨테이너: 42,000 TEU 처리</div>
+</div>
+</div>
+
+<div class="panel" id="p4">
+<div class="card">
+<div class="section-title"><span class="key-badge key-geo">좌표계/지오해시</span> WGS84 Spatial Join</div>
+<p class="desc">명시적 식별자가 없는 데이터셋 간에도 WGS84 좌표(위도/경도)를 공통 키로 사용하여 공간 조인이 가능합니다. Neo4j의 Spatial Index와 distance() 함수를 활용해 "반경 N km 이내" 탐색을 수행하며, 전자해도, AIS 궤적, 기상 데이터를 시공간적으로 연결합니다.</p>
+<div class="stat-row">
+<div class="stat"><div class="stat-num">WGS84</div><div class="stat-lbl">좌표계 표준</div></div>
+<div class="stat"><div class="stat-num">ISO 8601</div><div class="stat-lbl">시간 표준</div></div>
+<div class="stat"><div class="stat-num">3개+</div><div class="stat-lbl">연결 데이터소스</div></div>
+<div class="stat"><div class="stat-num">★★★</div><div class="stat-lbl">연결 밀도</div></div>
+</div>
+<div class="section-title" style="margin-top:16px">연결 데이터셋</div>
+<div class="link-row"><span class="src">국립해양조사원</span> <span class="arrow">→</span> 전자해도 ENC (수심, 항로, 등부표, 보호구역)</div>
+<div class="link-row"><span class="src">국립해양측위정보원</span> <span class="arrow">→</span> AIS 궤적 (선박 위치 lat/lon)</div>
+<div class="link-row"><span class="src">기상청</span> <span class="arrow">→</span> 해양 기상 관측 (관측소 좌표 기반)</div>
+<div class="section-title" style="margin-top:16px">Cypher 질의 예시</div>
+<div class="cypher">// 특정 좌표 반경 50km 이내 선박 + 해도객체 + 기상 통합 탐색
+WITH point({latitude:35.08, longitude:129.07}) AS center
+MATCH (n)
+WHERE n.location IS NOT NULL
+  AND distance(n.location, center) &lt; 50000
+RETURN labels(n)[0] AS node_type, n.name,
+       round(distance(n.location, center)/1000, 1) AS dist_km
+ORDER BY dist_km ASC LIMIT 20</div>
+<div class="section-title" style="margin-top:16px">실제 연결 사례</div>
+<div class="example-box">기준점: 부산항 입구 (35.08°N, 129.07°E), 반경 10km
+┌─ AIS 궤적 ───── 동진5호 (3.2km) speed:8.2kn heading:145°
+├─ AIS 궤적 ───── 현대브레이브 (5.8km) speed:14.7kn heading:270°
+├─ ENC 등부표 ─── 부산항 좌현부표 제1호 (2.1km)
+├─ ENC 항로 ───── 부산항 진입항로 (0.5km)
+├─ ENC 수심 ───── -12.5m (1.3km)
+├─ 기상관측 ───── 풍속:5.2m/s 파고:1.2m (관측소 4.0km)
+└─ 해양보호구역 ─ 해양생태보호구역 (8.5km)</div>
+</div>
+</div>
+
+<div class="panel" id="p5">
+<div class="card">
+<div class="section-title">Join Key × 데이터소스 연결 매트릭스</div>
+<p class="desc">각 식별자가 어떤 데이터소스를 연결하는지 한눈에 보여주는 매트릭스입니다.</p>
+<table style="width:100%;border-collapse:collapse;font-size:12px;margin:12px 0">
+<thead>
+<tr style="background:var(--color-background-secondary)">
+<th style="padding:8px;text-align:left;border-bottom:0.5px solid var(--color-border-tertiary)">Join Key</th>
+<th style="padding:8px;text-align:center;border-bottom:0.5px solid var(--color-border-tertiary)">AIS 궤적</th>
+<th style="padding:8px;text-align:center;border-bottom:0.5px solid var(--color-border-tertiary)">전자해도</th>
+<th style="padding:8px;text-align:center;border-bottom:0.5px solid var(--color-border-tertiary)">해양기상</th>
+<th style="padding:8px;text-align:center;border-bottom:0.5px solid var(--color-border-tertiary)">사고이력</th>
+<th style="padding:8px;text-align:center;border-bottom:0.5px solid var(--color-border-tertiary)">입출항</th>
+<th style="padding:8px;text-align:center;border-bottom:0.5px solid var(--color-border-tertiary)">VHF교신</th>
+<th style="padding:8px;text-align:center;border-bottom:0.5px solid var(--color-border-tertiary)">법령</th>
+</tr>
+</thead>
+<tbody id="matrix"></tbody>
+</table>
+<div class="desc" style="margin-top:12px">
+<span style="font-size:16px">●</span> = 직접 연결 (해당 식별자가 데이터에 존재) &nbsp;
+<span style="font-size:16px;color:var(--color-text-secondary)">○</span> = 간접 연결 (다른 식별자를 통해 연결 가능)
+</div>
+</div>
+</div>
+
+<script>
+const data=[
+['MMSI','●','','','●','','●',''],
+['IMO No','●','','','●','●','',''],
+['Call Sign','●','','','','','●',''],
+['UN/LOCODE','','','●','','●','',''],
+['좌표계','●','●','●','●','','','']
+];
+const colors=['var(--color-text-info)','var(--color-text-success)','var(--color-text-warning)','var(--color-text-danger)','#534AB7'];
+const tb=document.getElementById('matrix');
+data.forEach((r,i)=>{
+const tr=document.createElement('tr');
+tr.style.borderBottom='0.5px solid var(--color-border-tertiary)';
+r.forEach((c,j)=>{
+const td=document.createElement('td');
+td.style.padding='8px';
+td.style.textAlign=j===0?'left':'center';
+if(j===0){td.style.fontWeight='500';td.style.color=colors[i]}
+else{td.style.fontSize='16px';td.style.color=c==='●'?colors[i]:'var(--color-text-tertiary)';td.textContent=c||'○'}
+if(j===0)td.textContent=c;
+tr.appendChild(td);
+});
+tb.appendChild(tr);
+});
+function show(n){
+document.querySelectorAll('.panel').forEach((p,i)=>{p.classList.toggle('active',i===n)});
+document.querySelectorAll('.tab').forEach((t,i)=>{t.classList.toggle('active',i===n)});
+}
+</script>
+</body>
+</html>

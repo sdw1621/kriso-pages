@@ -1,0 +1,364 @@
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.w{padding:1rem 0;font-family:var(--font-sans)}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.pill{padding:7px 14px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);font-size:12px;cursor:pointer;transition:all .15s;background:var(--color-background-primary);color:var(--color-text-secondary)}
+.pill:hover{background:var(--color-background-secondary)}
+.pill.on{background:var(--color-background-info);color:var(--color-text-info);border-color:var(--color-border-info);font-weight:500}
+.sec{display:none}.sec.show{display:block}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:16px;margin-bottom:12px;position:relative;overflow:hidden}
+.card-bar{position:absolute;top:0;left:0;width:100%;height:3px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:540px){.g2{grid-template-columns:1fr}}
+.g2f{grid-column:1/-1}
+h3{font-size:15px;font-weight:500;margin-bottom:8px}
+h4{font-size:13px;font-weight:500;margin:10px 0 6px;color:var(--color-text-primary)}
+.t{font-size:12px;color:var(--color-text-secondary);line-height:1.7}
+.code{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px;margin:8px 0;font-family:var(--font-mono);font-size:11px;line-height:1.7;color:var(--color-text-primary);overflow-x:auto;white-space:pre}
+.tag{display:inline-block;padding:2px 8px;border-radius:var(--border-radius-md);font-size:11px;font-weight:500;margin:2px}
+.tag-b{background:var(--color-background-info);color:var(--color-text-info)}
+.tag-g{background:var(--color-background-success);color:var(--color-text-success)}
+.tag-w{background:var(--color-background-warning);color:var(--color-text-warning)}
+.tag-r{background:var(--color-background-danger);color:var(--color-text-danger)}
+.tag-p{background:#EEEDFE;color:#534AB7}
+.row{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:12px;border-bottom:0.5px solid var(--color-border-tertiary)}.row:last-child{border-bottom:none}
+.arrow{color:var(--color-text-info);font-weight:500}
+.tree{padding-left:16px;border-left:2px solid var(--color-border-tertiary);margin:6px 0}
+.tree-item{padding:3px 0;font-size:12px;color:var(--color-text-primary)}
+.tree-item span{color:var(--color-text-secondary);font-size:11px}
+.cmp{display:flex;gap:12px;margin:8px 0}.cmp>div{flex:1;background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px}
+.cmp h5{font-size:12px;font-weight:500;margin-bottom:4px}
+.cmp p{font-size:11px;color:var(--color-text-secondary);line-height:1.6}
+</style>
+<div class="w">
+<div class="pills" id="pills"></div>
+<div id="sections"></div>
+</div>
+<script>
+const P=[
+{name:"\u2460 \ud45c\uc900 \uc900\uc218",color:"#185FA5"},
+{name:"\u2461 \ubaa8\ub4c8\uc131",color:"#0F6E56"},
+{name:"\u2462 \uc0c1\uc704 \uc628\ud1a8\ub85c\uc9c0",color:"#534AB7"},
+{name:"\u2463 \ub2e4\uc911 \ucd94\uc0c1\ud654",color:"#993C1D"},
+{name:"\u2464 2\ucc28\ub144\ub3c4 \uc5f0\uacc4",color:"#854F0B"}
+];
+
+const pills=document.getElementById('pills');
+const sections=document.getElementById('sections');
+
+P.forEach((p,i)=>{
+const d=document.createElement('div');
+d.className='pill'+(i===0?' on':'');
+d.textContent=p.name;
+d.onclick=()=>show(i);
+pills.appendChild(d);
+});
+
+function show(n){
+document.querySelectorAll('.pill').forEach((p,i)=>p.classList.toggle('on',i===n));
+document.querySelectorAll('.sec').forEach((s,i)=>s.classList.toggle('show',i===n));
+}
+
+sections.innerHTML=`
+
+<div class="sec show">
+<div class="g2">
+<div class="card">
+<div class="card-bar" style="background:#185FA5"></div>
+<h3>IHO S-100 \ud45c\uc900 \ub9e4\ud551 \uaddc\uce59</h3>
+<p class="t">S-100 Feature \u2192 \uadf8\ub798\ud504 \ub178\ub4dc\ub85c \uc9c1\uc811 \ubcc0\ud658\ud558\ub294 6\uac00\uc9c0 \uaddc\uce59\uc744 \uc815\uc758\ud569\ub2c8\ub2e4.</p>
+<div class="row"><span class="tag tag-b">Feature</span><span class="arrow">\u2192</span><span style="font-weight:500">Node (\ub178\ub4dc)</span><span class="t">BuoyLateral \u2192 kriso:Buoy/{GML_ID}</span></div>
+<div class="row"><span class="tag tag-b">Attribute</span><span class="arrow">\u2192</span><span style="font-weight:500">Property (\uc18d\uc131)</span><span class="t">buoyShape \u2192 Node.buoyShape</span></div>
+<div class="row"><span class="tag tag-b">Association</span><span class="arrow">\u2192</span><span style="font-weight:500">Edge (\uc5e3\uc9c0)</span><span class="t">Route\u2194WayPoint \u2192 PASSES_THROUGH</span></div>
+<div class="row"><span class="tag tag-b">FeatureType</span><span class="arrow">\u2192</span><span style="font-weight:500">Label (\ub808\uc774\ube14)</span><span class="t">\uacc4\uce35 \u2192 Neo4j Label 1:1 \ub9e4\ud551</span></div>
+<div class="row"><span class="tag tag-b">InfoType</span><span class="arrow">\u2192</span><span style="font-weight:500">Attribute Node</span><span class="t">\ubcc4\ub3c4 \ub178\ub4dc + \uad00\uacc4 \uc5e3\uc9c0</span></div>
+<div class="row"><span class="tag tag-b">Geometry</span><span class="arrow">\u2192</span><span style="font-weight:500">Spatial Property</span><span class="t">WKT \ud615\uc2dd + Spatial Index</span></div>
+</div>
+<div class="card">
+<div class="card-bar" style="background:#185FA5"></div>
+<h3>OWL/Turtle \uc2a4\ud0a4\ub9c8 \uc2e4\uc81c \uc815\uc758</h3>
+<div class="code">@prefix kriso: &lt;https://kriso.re.kr/maritime/ontology/&gt; .
+@prefix s101: &lt;http://www.iho.int/S101/&gt; .
+@prefix geo:  &lt;http://www.opengis.net/ont/geosparql#&gt; .
+@prefix xsd:  &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+# S-101 BuoyLateral \u2192 MaritimeAsset:Buoy \ub9e4\ud551
+kriso:Buoy a owl:Class ;
+  rdfs:subClassOf kriso:MaritimeAsset ;
+  rdfs:label "Lateral Buoy"@en, "\uce21\uba74\ub4f1\ubd80\ud45c"@ko ;
+  owl:equivalentClass s101:BuoyLateral ;
+  skos:exactMatch s101:BuoyLateral .
+
+# S-101 \uc18d\uc131 \u2192 Property \ub9e4\ud551
+kriso:buoyShape a owl:DatatypeProperty ;
+  rdfs:domain kriso:Buoy ;
+  rdfs:range xsd:integer ;
+  owl:equivalentProperty s101:buoyShape ;
+  rdfs:comment "1=conical, 2=can, 3=spherical" .
+
+# S-101 Association \u2192 Relation \ub9e4\ud551
+kriso:routePassesThrough a owl:ObjectProperty ;
+  rdfs:domain kriso:Route ;
+  rdfs:range kriso:Waypoint ;
+  owl:equivalentProperty s101:routePassesThrough .</div>
+</div>
+<div class="card g2f">
+<div class="card-bar" style="background:#185FA5"></div>
+<h3>URI/IRI \uba85\uba85 \uaddc\uce59 (IMO \ud45c\uc900 \uc815\ud569)</h3>
+<p class="t">\ubaa8\ub4e0 \uc5d4\ud2f0\ud2f0\ub294 KRISO \ub124\uc784\uc2a4\ud398\uc774\uc2a4 \uc544\ub798 \uc77c\uad00\ub41c URI\ub97c \ubd80\uc5ec\ud569\ub2c8\ub2e4.</p>
+<div class="code"># \uae30\ubcf8 \ub124\uc784\uc2a4\ud398\uc774\uc2a4
+@base &lt;https://kriso.re.kr/maritime/ontology/&gt;
+
+# URI \ud328\ud134 \uc608\uc2dc
+kriso:Vessel/440123456           # \uc120\ubc15 (MMSI \uae30\ubc18)
+kriso:ENC/KR-S101-001            # \uc804\uc790\ud574\ub3c4 \uac1d\uccb4
+kriso:Regulation/MSABL/Art40     # \ubc95\ub839 \uc870\ud56d
+kriso:Incident/2025/KCG-0142    # \ud574\uc591 \uc0ac\uace0
+kriso:Model/CollisionPredict/v2.1 # AI \ubaa8\ub378
+kriso:Port/KRPUS                  # \ud56d\ub9cc (UN/LOCODE)
+kriso:Weather/BSN/20260315T0800  # \uae30\uc0c1 \uad00\uce21</div>
+</div>
+</div>
+</div>
+
+<div class="sec">
+<div class="g2">
+<div class="card">
+<div class="card-bar" style="background:#0F6E56"></div>
+<h3>\ub3c4\uba54\uc778\ubcc4 \ub3c5\ub9bd \ubaa8\ub4c8 \uad6c\uc870</h3>
+<p class="t">\uac01 \ub3c4\uba54\uc778\uc744 \ub3c5\ub9bd OWL \ud30c\uc77c\ub85c \uc124\uacc4\ud558\uc5ec \uc2e0\uaddc \ub3c4\uba54\uc778 \ucd94\uac00 \uc2dc \uae30\uc874 \ubaa8\ub378\uc5d0 \uc601\ud5a5 \uc5c6\uc774 \ud655\uc7a5\ud560 \uc218 \uc788\uc2b5\ub2c8\ub2e4.</p>
+<div class="tree">
+<div class="tree-item" style="font-weight:500">\ud30c\uc77c \uad6c\uc870</div>
+<div class="tree">
+<div class="tree-item">maritime-core.owl <span>\u2014 \uacf5\ud1b5 \uc0c1\uc704 \ud074\ub798\uc2a4</span></div>
+<div class="tree-item">maritime-asset.owl <span>\u2014 \uc120\ubc15, \uc2dc\uc124, \uc7a5\ube44</span></div>
+<div class="tree-item">maritime-data.owl <span>\u2014 \ub3d9\uc801/\uc815\uc801/\uc2dc\ud5d8 \ub370\uc774\ud130</span></div>
+<div class="tree-item">maritime-model.owl <span>\u2014 AI \ubaa8\ub378, \uc2dc\ubbac\ub808\uc774\uc158</span></div>
+<div class="tree-item">maritime-event.owl <span>\u2014 \ud56d\ud589, \uc0ac\uace0 \uc774\ubca4\ud2b8</span></div>
+<div class="tree-item">maritime-regulation.owl <span>\u2014 \uad6d\uc81c \ud611\uc57d, \uad6d\ub0b4 \ubc95\ub839</span></div>
+<div class="tree-item" style="color:var(--color-text-info)">maritime-aquaculture.owl <span>\u2014 [\ucd94\ud6c4 \ucd94\uac00 \uac00\ub2a5]</span></div>
+</div>
+</div>
+</div>
+<div class="card">
+<div class="card-bar" style="background:#0F6E56"></div>
+<h3>OWL import \uccb4\uc778 \uc815\uc758</h3>
+<div class="code"># maritime-asset.owl
+@prefix kriso: &lt;https://kriso.re.kr/maritime/ontology/&gt; .
+
+# core \ubaa8\ub4c8\ub9cc import \u2192 \ub3c5\ub9bd\uc131 \ubcf4\uc7a5
+owl:imports &lt;maritime-core.owl&gt; .
+
+kriso:Vessel a owl:Class ;
+  rdfs:subClassOf kriso:MaritimeAsset .
+kriso:CargoShip a owl:Class ;
+  rdfs:subClassOf kriso:Vessel .
+kriso:Tanker a owl:Class ;
+  rdfs:subClassOf kriso:Vessel .
+kriso:FishingVessel a owl:Class ;
+  rdfs:subClassOf kriso:Vessel .
+kriso:AutonomousVessel a owl:Class ;
+  rdfs:subClassOf kriso:Vessel ;
+  rdfs:comment "\uc790\uc728\uc6b4\ud56d\uc120\ubc15 (MASS)" .</div>
+<h4>\ud655\uc7a5 \uc2dc\ub098\ub9ac\uc624</h4>
+<p class="t">\uc591\uc2dd\uc5c5 \ub3c4\uba54\uc778 \ucd94\uac00 \uc2dc \uae30\uc874 6\uac1c \ubaa8\ub4c8\uc5d0 \uc601\ud5a5 \uc5c6\uc774 <span class="tag tag-g">maritime-aquaculture.owl</span> \ud30c\uc77c\ub9cc \ucd94\uac00\ud558\uba74 \ub429\ub2c8\ub2e4.</p>
+<div class="code"># maritime-aquaculture.owl (\uc2e0\uaddc \ud655\uc7a5)
+owl:imports &lt;maritime-core.owl&gt; .
+owl:imports &lt;maritime-asset.owl&gt; .
+
+kriso:AquacultureFacility a owl:Class ;
+  rdfs:subClassOf kriso:Facility ;
+  rdfs:label "\uc591\uc2dd\uc2dc\uc124"@ko .
+kriso:FishFarm a owl:Class ;
+  rdfs:subClassOf kriso:AquacultureFacility .</div>
+</div>
+</div>
+</div>
+
+<div class="sec">
+<div class="g2">
+<div class="card">
+<div class="card-bar" style="background:#534AB7"></div>
+<h3>BFO \uc0c1\uc704 \uc628\ud1a8\ub85c\uc9c0 \uc815\ud569 \uad6c\uc870</h3>
+<p class="t">BFO(Basic Formal Ontology)\uc758 \ubcf4\ud3b8\uc801 \uac1c\ub150 \uccb4\uacc4\ub97c \uae30\ubc18\uc73c\ub85c \ud574\uc0ac \ub3c4\uba54\uc778 \ud074\ub798\uc2a4\ub97c \ub9e4\ud551\ud569\ub2c8\ub2e4.</p>
+<div class="tree">
+<div class="tree-item" style="font-weight:500;color:#534AB7">BFO:Entity</div>
+<div class="tree">
+<div class="tree-item" style="font-weight:500;color:#534AB7">BFO:Continuant <span>\u2014 \uc2dc\uac04\uc5d0 \ub3c5\ub9bd\uc801\uc73c\ub85c \uc874\uc7ac</span></div>
+<div class="tree">
+<div class="tree-item">BFO:IndependentContinuant</div>
+<div class="tree">
+<div class="tree-item"><span class="tag tag-b">MaritimeAsset</span> Vessel, Facility, Equipment</div>
+<div class="tree-item"><span class="tag tag-g">SpatialRegion</span> SeaArea, Port, TrafficZone</div>
+</div>
+<div class="tree-item">BFO:DependentContinuant</div>
+<div class="tree">
+<div class="tree-item"><span class="tag tag-w">MaritimeData</span> AIS, ENC, WeatherObs</div>
+<div class="tree-item"><span class="tag tag-p">MaritimeModel</span> AIModel, SimModel</div>
+</div>
+</div>
+<div class="tree-item" style="font-weight:500;color:#534AB7">BFO:Occurrent <span>\u2014 \uc2dc\uac04 \uc18d\uc5d0\uc11c \uc804\uac1c</span></div>
+<div class="tree">
+<div class="tree-item"><span class="tag tag-r">MaritimeEvent</span> NavigationEvent, Incident</div>
+<div class="tree-item"><span class="tag tag-w">Workflow</span> ETL pipeline, Model training</div>
+</div>
+</div>
+</div>
+</div>
+<div class="card">
+<div class="card-bar" style="background:#534AB7"></div>
+<h3>OWL \uc815\uc758 \u2014 BFO \uc815\ud569</h3>
+<div class="code">@prefix bfo: &lt;http://purl.obolibrary.org/obo/&gt; .
+@prefix kriso: &lt;https://kriso.re.kr/maritime/ontology/&gt; .
+
+# BFO:IndependentContinuant \u2192 \ud574\uc0ac \uc790\uc0b0
+kriso:MaritimeAsset a owl:Class ;
+  rdfs:subClassOf bfo:BFO_0000004 ;  # IndependentContinuant
+  rdfs:comment "\uc2dc\uac04\uc5d0 \ub3c5\ub9bd\uc801\uc73c\ub85c \uc874\uc7ac\ud558\ub294 \ud574\uc0ac \uc790\uc0b0" .
+
+# BFO:DependentContinuant \u2192 \ud574\uc0ac \ub370\uc774\ud130
+kriso:MaritimeData a owl:Class ;
+  rdfs:subClassOf bfo:BFO_0000020 ;  # DependentContinuant
+  rdfs:comment "\uc790\uc0b0\uc5d0 \uc758\uc874\ud558\uc5ec \uc874\uc7ac\ud558\ub294 \ub370\uc774\ud130" .
+
+# BFO:Occurrent \u2192 \ud574\uc0ac \uc774\ubca4\ud2b8
+kriso:MaritimeEvent a owl:Class ;
+  rdfs:subClassOf bfo:BFO_0000003 ;  # Occurrent
+  rdfs:comment "\uc2dc\uac04 \uc18d\uc5d0\uc11c \uc804\uac1c\ub418\ub294 \uc0ac\uac74" .
+
+# BFO:SpatialRegion \u2192 \uacf5\uac04 \uc601\uc5ed
+kriso:SpatialRegion a owl:Class ;
+  rdfs:subClassOf bfo:BFO_0000006 ;
+  rdfs:comment "\ud574\uc5ed, \ud56d\ub9cc, \uad00\ud560\uad6c\uc5ed" .</div>
+<h4>\uc65c BFO\uc778\uac00?</h4>
+<p class="t">DOLCE \ub300\ube44 BFO\ub294 \uc758\uc0dd\uba85\uacfc\ud559(GO, OBI)\uc5d0\uc11c \uac80\uc99d\ub41c \uc131\uc219\ub3c4\uac00 \ub192\uace0, \u201c\uc2dc\uac04\uc5d0 \ub3c5\ub9bd/\uc758\uc874\u201d \uad6c\ubd84\uc774 \ud574\uc0ac \uc790\uc0b0-\ub370\uc774\ud130 \uad00\uacc4\uc5d0 \uc790\uc5f0\uc2a4\ub7fd\uac8c \ub300\uc751\ub429\ub2c8\ub2e4.</p>
+</div>
+</div>
+</div>
+
+<div class="sec">
+<div class="g2">
+<div class="card">
+<div class="card-bar" style="background:#993C1D"></div>
+<h3>\uacc4\uce35\uc801 \ud45c\ud604 \u2014 Vessel \uc608\uc2dc</h3>
+<p class="t">\uc0c1\uc704 \ucd94\uc0c1 \uac1c\ub150\ubd80\ud130 \uc778\uc2a4\ud134\uc2a4 \uc218\uc900\uae4c\uc9c0 4\ub2e8\uacc4\ub85c \uacc4\uce35\ud654\ud569\ub2c8\ub2e4.</p>
+<div class="tree">
+<div class="tree-item" style="font-weight:500"><span class="tag tag-b">Level 0</span> MaritimeAsset <span>\u2014 \ucd5c\uc0c1\uc704 \ucd94\uc0c1 \uac1c\ub150</span></div>
+<div class="tree">
+<div class="tree-item" style="font-weight:500"><span class="tag tag-b">Level 1</span> Vessel <span>\u2014 \uc120\ubc15 \ubc94\uc8fc</span></div>
+<div class="tree">
+<div class="tree-item"><span class="tag tag-g">Level 2</span> CargoShip <span>\u2014 \ud654\ubb3c\uc120</span></div>
+<div class="tree-item"><span class="tag tag-g">Level 2</span> Tanker <span>\u2014 \uc720\uc870\uc120</span></div>
+<div class="tree-item"><span class="tag tag-g">Level 2</span> ContainerShip <span>\u2014 \ucee8\ud14c\uc774\ub108\uc120</span></div>
+<div class="tree-item"><span class="tag tag-g">Level 2</span> FishingVessel <span>\u2014 \uc5b4\uc120</span></div>
+<div class="tree-item"><span class="tag tag-g">Level 2</span> AutonomousVessel <span>\u2014 \uc790\uc728\uc6b4\ud56d\uc120\ubc15</span></div>
+<div class="tree">
+<div class="tree-item"><span class="tag tag-w">Level 3</span> kriso:Vessel/440285731 <span>\u2014 \ub3d9\uc9c45\ud638 (\uc778\uc2a4\ud134\uc2a4)</span></div>
+<div class="tree-item"><span class="tag tag-w">Level 3</span> kriso:Vessel/440582010 <span>\u2014 \ud604\ub300\ube0c\ub808\uc774\ube0c</span></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="card">
+<div class="card-bar" style="background:#993C1D"></div>
+<h3>Neo4j \ub808\uc774\ube14 \uacc4\uce35 \uc801\uc6a9</h3>
+<div class="code"># Level 0-2: Neo4j Multi-Label\ub85c \uacc4\uce35 \ud45c\ud604
+CREATE (v:MaritimeAsset:Vessel:FishingVessel {
+  mmsi: '440285731',
+  imo_no: '9234567',
+  name: '\ub3d9\uc9c45\ud638',
+  call_sign: 'HLBA',
+  gross_tonnage: 85,
+  flag: 'KR',
+  build_year: 2015
+})
+
+# \uc18d\uc131 \uc0c1\uc18d \uaddc\uce59
+# Level 0 \uc18d\uc131: \uc5c6\uc74c (\ucd94\uc0c1 \uac1c\ub150)
+# Level 1 \uc18d\uc131: mmsi, imo_no, name, flag
+# Level 2 \uc18d\uc131: fishing_method, fishing_area
+# Level 3 \uc18d\uc131: \uc778\uc2a4\ud134\uc2a4 \uac12
+
+# \uc9c8\uc758 \uc2dc \uacc4\uce35 \ud65c\uc6a9
+# \ubaa8\ub4e0 \uc120\ubc15 \uc870\ud68c
+MATCH (v:Vessel) RETURN v LIMIT 10
+
+# \uc5b4\uc120\ub9cc \uc870\ud68c
+MATCH (v:FishingVessel) RETURN v LIMIT 10
+
+# \ud2b9\uc815 \uc778\uc2a4\ud134\uc2a4 \uc870\ud68c
+MATCH (v:Vessel {mmsi:'440285731'}) RETURN v</div>
+</div>
+<div class="card g2f">
+<div class="card-bar" style="background:#993C1D"></div>
+<h3>\uc804\uccb4 5\ub300 \ub3c4\uba54\uc778 \uacc4\uce35 \uad6c\uc870 \uc694\uc57d</h3>
+<div class="cmp">
+<div><h5 style="color:#185FA5">MaritimeAsset</h5><p>Vessel \u2192 CargoShip, Tanker, FishingVessel...<br>Facility \u2192 Port, VTSCenter, TestBasin...<br>Equipment \u2192 Radar, AISTransponder...</p></div>
+<div><h5 style="color:#0F6E56">MaritimeData</h5><p>DynamicData \u2192 AISMessage, SensorLog...<br>StaticData \u2192 ENCChart, Regulation...<br>TestData \u2192 BasinTest, SimulationLog...</p></div>
+<div><h5 style="color:#534AB7">MaritimeModel</h5><p>AIModel \u2192 CollisionPredict, TrajectoryPredict...<br>SimModel \u2192 BasinSimulation, NavSimulator...</p></div>
+<div><h5 style="color:#A32D2D">MaritimeEvent</h5><p>NavigationEvent \u2192 Arrival, Departure, Distress...<br>MaritimeIncident \u2192 Collision, Grounding, Fire...</p></div>
+<div><h5 style="color:#854F0B">MaritimeRegulation</h5><p>Convention \u2192 SOLAS, MARPOL, COLREG...<br>DomesticLaw \u2192 MSABL, ShipAct, PilotAct...</p></div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="sec">
+<div class="g2">
+<div class="card">
+<div class="card-bar" style="background:#854F0B"></div>
+<h3>Neo4j \ubb3c\ub9ac \uc2a4\ud0a4\ub9c8 \uc9c1\uc811 \ubcc0\ud658</h3>
+<p class="t">\uc628\ud1a8\ub85c\uc9c0 \uc124\uacc4\uac00 2\ucc28\ub144\ub3c4 \uadf8\ub798\ud504 DB \uad6c\ucd95\uc73c\ub85c \uc9c1\uc811 \uc5f0\uacb0\ub418\ub294 \ubcc0\ud658 \uaddc\uce59\uc785\ub2c8\ub2e4.</p>
+<div class="row"><span style="font-weight:500;min-width:120px">OWL Class</span><span class="arrow">\u2192</span><span>Neo4j <span class="tag tag-b">Node Label</span></span></div>
+<div class="row"><span style="font-weight:500;min-width:120px">OWL ObjectProperty</span><span class="arrow">\u2192</span><span>Neo4j <span class="tag tag-g">Relationship Type</span></span></div>
+<div class="row"><span style="font-weight:500;min-width:120px">OWL DatatypeProperty</span><span class="arrow">\u2192</span><span>Neo4j <span class="tag tag-w">Node Property</span></span></div>
+<div class="row"><span style="font-weight:500;min-width:120px">OWL subClassOf</span><span class="arrow">\u2192</span><span>Neo4j <span class="tag tag-b">Multi-Label</span></span></div>
+<div class="row"><span style="font-weight:500;min-width:120px">Spatial Property</span><span class="arrow">\u2192</span><span>Neo4j <span class="tag tag-p">Point + Spatial Index</span></span></div>
+<div class="row"><span style="font-weight:500;min-width:120px">Timestamp Property</span><span class="arrow">\u2192</span><span>Neo4j <span class="tag tag-r">DateTime + B-tree Index</span></span></div>
+</div>
+<div class="card">
+<div class="card-bar" style="background:#854F0B"></div>
+<h3>\ubcc0\ud658 \uacb0\uacfc \u2014 Neo4j DDL</h3>
+<div class="code"># \uc81c\uc57d\uc870\uac74 (Unique + Existence)
+CREATE CONSTRAINT vessel_mmsi
+  FOR (v:Vessel) REQUIRE v.mmsi IS UNIQUE;
+CREATE CONSTRAINT incident_id
+  FOR (i:MaritimeIncident)
+  REQUIRE i.incident_id IS UNIQUE;
+
+# \uacf5\uac04 \uc778\ub371\uc2a4 (\uc704\ub3c4/\uacbd\ub3c4 \ud0d0\uc0c9 \ucd5c\uc801\ud654)
+CREATE POINT INDEX vessel_location
+  FOR (v:Vessel) ON (v.location);
+CREATE POINT INDEX trajectory_location
+  FOR (t:TrajectoryPoint) ON (t.location);
+
+# \uc2dc\uac04\ucd95 \uc778\ub371\uc2a4 (\uc2dc\uacc4\uc5f4 \uc870\ud68c \ucd5c\uc801\ud654)
+CREATE INDEX trajectory_time
+  FOR (t:TrajectoryPoint) ON (t.timestamp);
+CREATE INDEX event_time
+  FOR (e:MaritimeEvent) ON (e.timestamp);
+
+# \uad00\uacc4 \ud0c0\uc785 \uba85\uba85 \uaddc\uce59
+# OWL: kriso:hasTrajectory
+#  \u2192 Neo4j: HAS_TRAJECTORY (UPPER_SNAKE_CASE)
+# OWL: kriso:involvedIn
+#  \u2192 Neo4j: INVOLVED_IN
+# OWL: kriso:governedBy
+#  \u2192 Neo4j: GOVERNED_BY</div>
+</div>
+<div class="card g2f">
+<div class="card-bar" style="background:#854F0B"></div>
+<h3>1\ucc28\ub144\ub3c4 \uc124\uacc4 \u2192 2\ucc28\ub144\ub3c4 \uad6c\ucd95 \uc5f0\uacc4 \ud750\ub984</h3>
+<div class="cmp">
+<div style="border-right:0.5px solid var(--color-border-tertiary);padding-right:12px"><h5 style="color:#185FA5">1\ucc28\ub144\ub3c4 \uc0b0\ucd9c\ubb3c</h5><p>OWL/Turtle \uc628\ud1a8\ub85c\uc9c0 \ud30c\uc77c<br>Neo4j DDL \uc2a4\ud0a4\ub9c8<br>ETL \ub9e4\ud551 \uaddc\uce59<br>Cypher \ucffc\ub9ac \uac00\uc774\ub4dc\ub77c\uc778<br>PoC \uac80\uc99d \uacb0\uacfc</p></div>
+<div style="text-align:center;display:flex;align-items:center;justify-content:center;color:var(--color-text-info);font-weight:500;font-size:20px">\u2192</div>
+<div><h5 style="color:#0F6E56">2\ucc28\ub144\ub3c4 \uc9c1\uc811 \ud65c\uc6a9</h5><p>Neo4j \ud074\ub7ec\uc2a4\ud130 \uad6c\ucd95<br>\uc804\uccb4 \ub370\uc774\ud130 ETL \uc2e4\ud589<br>GraphRAG \ud0d0\uc0c9 \uae30\ub2a5 \uac1c\ubc1c<br>LLM Text-to-Cypher \uc5f0\ub3d9<br>\uc2dc\uac01\ud654 \ub300\uc2dc\ubcf4\ub4dc</p></div>
+</div>
+</div>
+</div>
+</div>
+`;
+
+show(0);
+</script>
