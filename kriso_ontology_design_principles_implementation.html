@@ -1,5 +1,14 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KRISO 해사 지식그래프 — 온톨로지 설계 원칙</title>
 <style>
+:root{--color-text-primary:#1a1a1a;--color-text-secondary:#666;--color-text-tertiary:#999;--color-text-info:#0969da;--color-text-success:#1a7f37;--color-text-warning:#9a6700;--color-text-danger:#cf222e;--color-background-primary:#fff;--color-background-secondary:#f6f8fa;--color-background-info:#ddf4ff;--color-background-success:#dafbe1;--color-background-warning:#fff8c5;--color-background-danger:#ffebe9;--color-border-tertiary:rgba(0,0,0,0.15);--color-border-secondary:rgba(0,0,0,0.3);--color-border-info:#54aeff;--font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;--font-mono:SFMono-Regular,Consolas,"Liberation Mono",Menlo,monospace;--border-radius-md:8px;--border-radius-lg:12px}
+@media(prefers-color-scheme:dark){:root{--color-text-primary:#e6e6e6;--color-text-secondary:#aaa;--color-text-tertiary:#777;--color-text-info:#58a6ff;--color-text-success:#3fb950;--color-text-warning:#d29922;--color-text-danger:#f85149;--color-background-primary:#161b22;--color-background-secondary:#21262d;--color-background-info:#0d1d30;--color-background-success:#0d2117;--color-background-warning:#271e08;--color-background-danger:#2d0e0e;--color-border-tertiary:rgba(255,255,255,0.15);--color-border-secondary:rgba(255,255,255,0.3);--color-border-info:#1f6feb}}
 *{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);background:var(--color-background-primary);color:var(--color-text-primary);padding:1.5rem;max-width:800px;margin:0 auto}
 .w{padding:1rem 0;font-family:var(--font-sans)}
 .pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
 .pill{padding:7px 14px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);font-size:12px;cursor:pointer;transition:all .15s;background:var(--color-background-primary);color:var(--color-text-secondary)}
@@ -362,3 +371,5 @@ CREATE INDEX event_time
 
 show(0);
 </script>
+</body>
+</html>
